@@ -215,6 +215,12 @@ describe("path-to-regexp", () => {
     });
   });
 
+  describe("pathToRegexp", () => {
+    it("should not add optional trailing delimiter after explicit trailing delimiter", () => {
+      expect(pathToRegexp("/about/").regexp.source).toBe("^(?:\\/about\\/)$");
+    });
+  });
+
   describe("stringify errors", () => {
     it("should error on unknown token", () => {
       expect(() =>

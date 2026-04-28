@@ -456,6 +456,7 @@ export function pathToRegexp(
   const keys: Keys = [];
   let source = "";
   let combinations = 0;
+  const delimiterSource = escape(delimiter);
 
   function process(path: Path | Path[]) {
     if (Array.isArray(path)) {
@@ -470,7 +471,11 @@ export function pathToRegexp(
       }
 
       if (combinations > 0) source += "|";
-      source += toRegExpSource(tokens, delimiter, keys, data.originalPath);
+      let path = toRegExpSource(tokens, delimiter, keys, data.originalPath);
+      if (trailing && !path.endsWith(delimiterSource)) {
+        path += `(?:${delimiterSource}$)?`;
+      }
+      source += path;
       combinations++;
     });
   }
@@ -478,8 +483,7 @@ export function pathToRegexp(
   process(path);
 
   let pattern = `^(?:${source})`;
-  if (trailing) pattern += "(?:" + escape(delimiter) + "$)?";
-  pattern += end ? "$" : "(?=" + escape(delimiter) + "|$)";
+  pattern += end ? "$" : `(?=${delimiterSource}|$)`;
 
   return { regexp: new RegExp(pattern, sensitive ? "" : "i"), keys };
 }
